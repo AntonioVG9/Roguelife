@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:roguelife/presentation/screens/task_list_screen.dart';
 
 class RogueLifeApp extends StatelessWidget {
   const RogueLifeApp({super.key});
@@ -11,9 +12,7 @@ class RogueLifeApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const Scaffold(
-        body: Center(child: Text('RogueLife')),
-      ),
+      home: const TaskListScreen(),
     );
   }
 }
