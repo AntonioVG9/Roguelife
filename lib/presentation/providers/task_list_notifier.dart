@@ -1,0 +1,37 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:roguelife/core/providers.dart';
+import 'package:roguelife/domain/entities/task.dart';
+
+class TaskListNotifier extends AsyncNotifier<List<Task>> {
+  @override
+  Future<List<Task>> build() {
+    return ref.watch(taskRepositoryProvider).getTasks();
+  }
+
+  Future<void> addTask({required String title, String description = ''}) async {
+    final repository = ref.read(taskRepositoryProvider);
+    final task = Task(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      title: title,
+      description: description,
+      createdAt: DateTime.now(),
+    );
+    await repository.addTask(task);
+    state = AsyncData(await repository.getTasks());
+  }
+
+  Future<void> toggleTask(Task task) async {
+    final repository = ref.read(taskRepositoryProvider);
+    await repository.updateTask(task.copyWith(isCompleted: !task.isCompleted));
+    state = AsyncData(await repository.getTasks());
+  }
+
+  Future<void> deleteTask(String id) async {
+    final repository = ref.read(taskRepositoryProvider);
+    await repository.deleteTask(id);
+    state = AsyncData(await repository.getTasks());
+  }
+}
+
+final taskListProvider =
+AsyncNotifierProvider<TaskListNotifier, List<Task>>(TaskListNotifier.new);

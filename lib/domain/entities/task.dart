@@ -13,7 +13,7 @@ class Task {
     required this.createdAt,
 });
 
-  Task copyWidth({
+  Task copyWith({
     String? title,
     String? description,
     bool? isCompleted,

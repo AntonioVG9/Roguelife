@@ -56,7 +56,7 @@ void main() {
       final original = buildTask();
       await repository.addTask(original);
 
-      await repository.updateTask(original.copyWidth(isCompleted: true));
+      await repository.updateTask(original.copyWith(isCompleted: true));
 
       final tasks = await repository.getTasks();
       expect(tasks, hasLength(1));
