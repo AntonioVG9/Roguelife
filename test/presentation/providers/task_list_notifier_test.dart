@@ -1,12 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelife/core/providers.dart';
+import 'package:roguelife/data/repositories/in_memory_task_repository.dart';
 import 'package:roguelife/presentation/providers/task_list_notifier.dart';
 
 void main() {
   late ProviderContainer container;
 
   setUp(() {
-    container = ProviderContainer();
+    container = ProviderContainer(
+      overrides: [
+        taskRepositoryProvider.overrideWithValue(InMemoryTaskRepository()),
+      ],
+    );
   });
 
   tearDown(() {
