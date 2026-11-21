@@ -7,6 +7,9 @@ class Tasks extends Table {
   TextColumn get description => text().withDefault(const Constant(''))();
   BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
+  TextColumn get difficulty => text().withDefault(const Constant('medium'))();
+  TextColumn get category => text().withDefault(const Constant('willpower'))();
+  DateTimeColumn get completedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
