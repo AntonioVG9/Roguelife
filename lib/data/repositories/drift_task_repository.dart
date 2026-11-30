@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:roguelife/data/database/app_database.dart';
 import 'package:roguelife/domain/entities/task.dart';
+import 'package:roguelife/domain/entities/task_category.dart';
+import 'package:roguelife/domain/entities/task_difficulty.dart';
 import 'package:roguelife/domain/repositories/task_repository.dart';
 
 class DriftTaskRepository implements TaskRepository {
@@ -49,6 +51,9 @@ class DriftTaskRepository implements TaskRepository {
       description: row.description,
       isCompleted: row.isCompleted,
       createdAt: row.createdAt,
+      difficulty: TaskDifficulty.values.byName(row.difficulty),
+      category: TaskCategory.values.byName(row.category),
+      completedAt: row.completedAt,
     );
   }
 
@@ -59,6 +64,9 @@ class DriftTaskRepository implements TaskRepository {
       description: Value(task.description),
       isCompleted: Value(task.isCompleted),
       createdAt: Value(task.createdAt),
+      difficulty: Value(task.difficulty.name),
+      category: Value(task.category.name),
+      completedAt: Value(task.completedAt),
     );
   }
 }

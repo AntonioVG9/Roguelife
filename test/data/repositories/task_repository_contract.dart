@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelife/domain/entities/task.dart';
+import 'package:roguelife/domain/entities/task_category.dart';
+import 'package:roguelife/domain/entities/task_difficulty.dart';
 import 'package:roguelife/domain/repositories/task_repository.dart';
 
 Task buildTask({String id = '1', String title = 'Estudiar Flutter'}) {
@@ -8,6 +10,8 @@ Task buildTask({String id = '1', String title = 'Estudiar Flutter'}) {
     title: title,
     description: 'Descripción de prueba',
     createdAt: DateTime(2026, 1, 1),
+    difficulty: TaskDifficulty.medium,
+    category: TaskCategory.intellect,
   );
 }
 
@@ -48,6 +52,9 @@ void runTaskRepositoryContractTests({
         description: '5 km por el parque',
         isCompleted: true,
         createdAt: DateTime(2026, 3, 15, 10, 30),
+        difficulty: TaskDifficulty.hard,
+        category: TaskCategory.physical,
+        completedAt: DateTime(2026, 3, 16, 8, 0),
       );
 
       await repository.addTask(task);
@@ -58,6 +65,33 @@ void runTaskRepositoryContractTests({
       expect(saved.description, '5 km por el parque');
       expect(saved.isCompleted, true);
       expect(saved.createdAt, DateTime(2026, 3, 15, 10, 30));
+      expect(saved.difficulty, TaskDifficulty.hard);
+      expect(saved.category, TaskCategory.physical);
+      expect(saved.completedAt, DateTime(2026, 3, 16, 8, 0));
+    });
+
+    test('guarda y recupera cada dificultad y cada categoría', () async {
+      var index = 0;
+      for (final difficulty in TaskDifficulty.values) {
+        for (final category in TaskCategory.values) {
+          final id = 'task-${index++}';
+          await repository.addTask(
+            Task(
+              id: id,
+              title: 'Tarea $id',
+              description: '',
+              createdAt: DateTime(2026, 1, 1),
+              difficulty: difficulty,
+              category: category,
+            ),
+          );
+
+          final saved = await repository.getTaskById(id);
+
+          expect(saved?.difficulty, difficulty);
+          expect(saved?.category, category);
+        }
+      }
     });
 
     test('getTaskById devuelve la tarea si existe', () async {
@@ -79,11 +113,23 @@ void runTaskRepositoryContractTests({
       final original = buildTask();
       await repository.addTask(original);
 
-      await repository.updateTask(original.copyWith(isCompleted: true));
+      await repository.updateTask(original.complete(DateTime(2026, 1, 2)));
 
       final tasks = await repository.getTasks();
       expect(tasks, hasLength(1));
       expect(tasks.first.isCompleted, true);
+      expect(tasks.first.completedAt, DateTime(2026, 1, 2));
+    });
+
+    test('updateTask puede volver a dejar la tarea sin completar', () async {
+      final completed = buildTask().complete(DateTime(2026, 1, 2, 9, 0));
+      await repository.addTask(completed);
+
+      await repository.updateTask(completed.reopen());
+
+      final saved = await repository.getTaskById('1');
+      expect(saved!.isCompleted, false);
+      expect(saved.completedAt, isNull);
     });
 
     test('updateTask lanza un error si la tarea no existe', () async {

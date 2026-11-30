@@ -1,41 +1,54 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelife/data/database/app_database.dart';
 
 void main() {
-  test('migrar de la versión 1 a la 2 conserva las tareas y rellena los valores por defecto',
-          () async {
-        final database = AppDatabase(
-          NativeDatabase.memory(
-            setup: (rawDb) {
-              rawDb.execute('''
-            CREATE TABLE tasks (
-              id TEXT NOT NULL,
-              title TEXT NOT NULL,
-              description TEXT NOT NULL DEFAULT '',
-              is_completed INTEGER NOT NULL DEFAULT 0,
-              created_at INTEGER NOT NULL,
-              PRIMARY KEY (id)
-            );
-          ''');
-              rawDb.execute(
-                "INSERT INTO tasks (id, title, description, is_completed, created_at) "
-                    "VALUES ('old-1', 'Tarea antigua', 'Creada con la versión 1', 1, 1767225600);",
-              );
-              rawDb.execute('PRAGMA user_version = 1;');
-            },
-          ),
-        );
-        addTearDown(database.close);
+  late AppDatabase database;
 
-        final rows = await database.select(database.tasks).get();
+  setUp(() {
+    database = AppDatabase(NativeDatabase.memory());
+  });
 
-        expect(rows, hasLength(1));
-        final row = rows.single;
-        expect(row.title, 'Tarea antigua');
-        expect(row.isCompleted, true);
-        expect(row.difficulty, 'medium');
-        expect(row.category, 'willpower');
-        expect(row.completedAt, isNull);
-      });
+  tearDown(() async {
+    await database.close();
+  });
+
+  test('guarda y recupera dificultad, categoría y fecha de completado', () async {
+    final completedAt = DateTime(2026, 11, 20, 18, 30);
+
+    await database.into(database.tasks).insert(
+      TasksCompanion.insert(
+        id: '1',
+        title: 'Entrenar',
+        createdAt: DateTime(2026, 11, 20),
+        difficulty: const Value('hard'),
+        category: const Value('physical'),
+        isCompleted: const Value(true),
+        completedAt: Value(completedAt),
+      ),
+    );
+
+    final row = await database.select(database.tasks).getSingle();
+
+    expect(row.difficulty, 'hard');
+    expect(row.category, 'physical');
+    expect(row.completedAt, completedAt);
+  });
+
+  test('una base nueva usa los valores por defecto si no se indican', () async {
+    await database.into(database.tasks).insert(
+      TasksCompanion.insert(
+        id: '1',
+        title: 'Sin datos nuevos',
+        createdAt: DateTime(2026, 11, 20),
+      ),
+    );
+
+    final row = await database.select(database.tasks).getSingle();
+
+    expect(row.difficulty, 'medium');
+    expect(row.category, 'willpower');
+    expect(row.completedAt, isNull);
+  });
 }

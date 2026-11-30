@@ -1,34 +1,85 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelife/domain/entities/task.dart';
+import 'package:roguelife/domain/entities/task_category.dart';
+import 'package:roguelife/domain/entities/task_difficulty.dart';
+
+Task buildTask() {
+  return Task(
+    id: '1',
+    title: 'Estudiar Flutter',
+    description: 'Repasar widgets básicos',
+    createdAt: DateTime(2026, 1, 1),
+    difficulty: TaskDifficulty.medium,
+    category: TaskCategory.intellect,
+  );
+}
 
 void main() {
   group('Task', () {
     test('se crea correctamente con los valores proporcionados', () {
-      final task = Task(
-        id: '1',
-        title: 'Estudiar Flutter',
-        description: 'Repasar widgets básicos',
-        createdAt: DateTime(2026, 1, 1),
-      );
+      final task = buildTask();
 
       expect(task.title, 'Estudiar Flutter');
       expect(task.description, 'Repasar widgets básicos');
+      expect(task.difficulty, TaskDifficulty.medium);
+      expect(task.category, TaskCategory.intellect);
       expect(task.isCompleted, false);
+      expect(task.completedAt, isNull);
     });
 
-    test('copyWith actualiza solo el campo indicado', () {
-      final original = Task(
-        id: '1',
-        title: 'Estudiar Flutter',
-        description: 'Repasar widgets básicos',
-        createdAt: DateTime(2026, 1, 1),
-      );
+    test('copyWith actualiza solo los campos indicados', () {
+      final original = buildTask();
 
-      final completed = original.copyWith(isCompleted: true);
+      final changed = original.copyWith(difficulty: TaskDifficulty.hard);
+
+      expect(changed.difficulty, TaskDifficulty.hard);
+      expect(changed.title, original.title);
+      expect(changed.category, original.category);
+      expect(changed.id, original.id);
+    });
+
+    test('complete marca la tarea como completada y guarda cuándo', () {
+      final original = buildTask();
+      final at = DateTime(2026, 1, 2, 10, 0);
+
+      final completed = original.complete(at);
 
       expect(completed.isCompleted, true);
-      expect(completed.title, original.title);
-      expect(completed.id, original.id);
+      expect(completed.completedAt, at);
+      expect(original.isCompleted, false);
+    });
+
+    test('complete no cambia la fecha si la tarea ya estaba completada', () {
+      final first = DateTime(2026, 1, 2, 10, 0);
+      final completed = buildTask().complete(first);
+
+      final again = completed.complete(DateTime(2026, 1, 5, 18, 0));
+
+      expect(again.completedAt, first);
+    });
+
+    test('reopen quita el estado de completada y la fecha', () {
+      final completed = buildTask().complete(DateTime(2026, 1, 2, 10, 0));
+
+      final reopened = completed.reopen();
+
+      expect(reopened.isCompleted, false);
+      expect(reopened.completedAt, isNull);
+    });
+
+    test('no admite fecha de completado en una tarea sin completar', () {
+      expect(
+            () => Task(
+          id: '1',
+          title: 'Imposible',
+          description: '',
+          createdAt: DateTime(2026, 1, 1),
+          difficulty: TaskDifficulty.easy,
+          category: TaskCategory.spirit,
+          completedAt: DateTime(2026, 1, 2),
+        ),
+        throwsA(isA<AssertionError>()),
+      );
     });
   });
 }
