@@ -10,13 +10,11 @@ class TaskListNotifier extends AsyncNotifier<List<Task>> {
     return ref.watch(taskRepositoryProvider).getTasks();
   }
 
-  // Los valores por defecto son provisionales: desaparecen cuando la
-  // pantalla pida dificultad y categoría al crear la tarea.
   Future<void> addTask({
     required String title,
+    required TaskDifficulty difficulty,
+    required TaskCategory category,
     String description = '',
-    TaskDifficulty difficulty = TaskDifficulty.medium,
-    TaskCategory category = TaskCategory.willpower,
   }) async {
     final repository = ref.read(taskRepositoryProvider);
     final task = Task(

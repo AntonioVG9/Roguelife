@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:roguelife/presentation/labels/task_labels.dart';
 import 'package:roguelife/presentation/providers/task_list_notifier.dart';
 import 'package:roguelife/presentation/widgets/add_task_dialog.dart';
 
@@ -35,6 +36,10 @@ class TaskListScreen extends ConsumerWidget {
                       ? const TextStyle(decoration: TextDecoration.lineThrough)
                       : null,
                 ),
+                subtitle: Text(
+                  '${task.category.label} · ${task.difficulty.label} · '
+                      '${task.difficulty.xp} XP',
+                ),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => notifier.deleteTask(task.id),
@@ -46,12 +51,16 @@ class TaskListScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          final title = await showDialog<String>(
+          final data = await showDialog<NewTaskData>(
             context: context,
             builder: (_) => const AddTaskDialog(),
           );
-          if (title != null && title.trim().isNotEmpty) {
-            notifier.addTask(title: title.trim());
+          if (data != null) {
+            notifier.addTask(
+              title: data.title,
+              difficulty: data.difficulty,
+              category: data.category,
+            );
           }
         },
         child: const Icon(Icons.add),
