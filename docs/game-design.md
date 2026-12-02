@@ -118,12 +118,11 @@ Hay combate semanal si quedan **al menos 5 días jugables**, contando el de inic
 | Sábado | 2 | No (exenta) |
 | Domingo | 1 | No (exenta) |
 
-En una semana exenta no hay combate. Las estadísticas de esa semana se traspasan igualmente, con un porcentaje **reducido** respecto a una victoria. **Porcentaje pendiente de decidir.**
-
+En una semana exenta no hay combate. Las estadísticas de esa semana se traspasan igualmente, con el **7,5 %** de cada una de las cuatro (la mitad que en una victoria).
 ### Alternativas descartadas
 
 - **Mes natural:** coincide con el calendario, pero hay meses de 4 y de 5 semanas, así que el avatar crecería de forma desigual, y haría falta una regla para las semanas que cruzan dos meses.
-
+- **Semana exenta igual que una derrota** (elegir una estadística y traspasar el 15 %): más simple, pero igualaba "sin pelea" con "derrota" y perdía el matiz de que el jugador no ha tenido ocasión de combatir.
 ### Consecuencias técnicas
 
 - Hay que **guardar la fecha de inicio** del jugador, un dato nuevo (probablemente en una tabla de estado del juego, con su migración). Para instalaciones ya existentes habrá que decidir qué fecha se usa.
@@ -133,5 +132,5 @@ En una semana exenta no hay combate. Las estadísticas de esa semana se traspasa
 
 - **Bloque 4, el jefe y el combate:** qué determina ganar, si el avatar ayuda en el jefe semanal, formato (texto) y cómo escala cada jefe.
 - **Bloque 5, el jefe mensual:** qué pasa al ganar y al perder.
-- **Porcentaje de traspaso de la semana exenta.**
+- **Redondeo:** cómo se redondean los traspasos (el 15 % de 10 XP es 1,5) y si las estadísticas del avatar son enteras o decimales.
 - **Confirmaciones:** la derrota traspasa el mismo 15 %; el jefe mensual sube por tiempo y no por victoria; la semana de inicio cuenta en el ciclo; las semanas se miden con la hora local del dispositivo.
