@@ -1,0 +1,1 @@
+enum WeekOutcome { victory, defeat, exempt }
