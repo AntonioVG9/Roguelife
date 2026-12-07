@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:roguelife/domain/entities/calendar_day.dart';
 import 'package:roguelife/domain/entities/task_category.dart';
 import 'package:roguelife/domain/entities/task_difficulty.dart';
-import 'package:roguelife/presentation/labels/task_labels.dart';
-import 'package:roguelife/domain/entities/calendar_day.dart';
 import 'package:roguelife/presentation/labels/calendar_day_labels.dart';
-
+import 'package:roguelife/presentation/labels/task_category_style.dart';
+import 'package:roguelife/presentation/labels/task_labels.dart';
 
 class NewTaskData {
   const NewTaskData({
@@ -55,16 +55,13 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
     }
   }
 
-
-
   void _submit() {
     Navigator.of(context).pop(
       NewTaskData(
         title: _controller.text.trim(),
-        scheduledFor: _day ,
+        scheduledFor: _day,
         difficulty: _difficulty,
         category: _category!,
-
       ),
     );
   }
@@ -89,7 +86,6 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                 if (_canSubmit) _submit();
               },
             ),
-
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -99,8 +95,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
               subtitle: Text(_day.label),
               onTap: _pickDay,
             ),
-
-            const SizedBox(height: 20),
+            const SizedBox(height: 8),
             Text('Dificultad', style: textTheme.labelLarge),
             const SizedBox(height: 8),
             SegmentedButton<TaskDifficulty>(
@@ -122,6 +117,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                 contentPadding: EdgeInsets.zero,
                 dense: true,
                 selected: _category == category,
+                leading: Icon(category.icon, color: category.color),
                 title: Text(category.label),
                 subtitle: Text(category.description),
                 trailing: _category == category ? const Icon(Icons.check) : null,

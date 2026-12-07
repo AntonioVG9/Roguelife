@@ -12,3 +12,5 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
 final taskRepositoryProvider = Provider<TaskRepository>((ref) {
   return DriftTaskRepository(ref.watch(appDatabaseProvider));
 });
+
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);

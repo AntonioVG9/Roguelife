@@ -5,6 +5,7 @@ class LevelProgress {
     required this.level,
     required this.xpIntoLevel,
     required this.xpForNextLevel,
+
   });
 
   /// Nivel actual, desde 1.
@@ -15,6 +16,8 @@ class LevelProgress {
 
   /// XP total que cuesta pasar del nivel actual al siguiente.
   final int xpForNextLevel;
+
+  double get fraction => xpIntoLevel / xpForNextLevel;
 }
 
 abstract final class LevelScale {

@@ -61,7 +61,6 @@ class TaskListScreen extends ConsumerWidget {
           if (data != null) {
             notifier.addTask(
               title: data.title,
-              // Provisional: hoy. El selector de fecha llega en el siguiente paso.
               scheduledFor: data.scheduledFor,
               difficulty: data.difficulty,
               category: data.category,
