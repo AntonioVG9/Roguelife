@@ -2,15 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:roguelife/domain/entities/task_category.dart';
 import 'package:roguelife/domain/entities/task_difficulty.dart';
 import 'package:roguelife/presentation/labels/task_labels.dart';
+import 'package:roguelife/domain/entities/calendar_day.dart';
+import 'package:roguelife/presentation/labels/calendar_day_labels.dart';
+
 
 class NewTaskData {
   const NewTaskData({
     required this.title,
+    required this.scheduledFor,
     required this.difficulty,
     required this.category,
   });
 
   final String title;
+  final CalendarDay scheduledFor;
   final TaskDifficulty difficulty;
   final TaskCategory category;
 }
@@ -26,6 +31,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   final _controller = TextEditingController();
   TaskDifficulty _difficulty = TaskDifficulty.medium;
   TaskCategory? _category;
+  CalendarDay _day = CalendarDay.fromDate(DateTime.now());
 
   bool get _canSubmit =>
       _controller.text.trim().isNotEmpty && _category != null;
@@ -36,12 +42,29 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
     super.dispose();
   }
 
+  Future<void> _pickDay() async {
+    final today = CalendarDay.fromDate(DateTime.now()).toDateTime();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _day.toDateTime(),
+      firstDate: today,
+      lastDate: DateTime(today.year + 2, today.month, today.day),
+    );
+    if (picked != null && mounted) {
+      setState(() => _day = CalendarDay.fromDate(picked));
+    }
+  }
+
+
+
   void _submit() {
     Navigator.of(context).pop(
       NewTaskData(
         title: _controller.text.trim(),
+        scheduledFor: _day ,
         difficulty: _difficulty,
         category: _category!,
+
       ),
     );
   }
@@ -66,6 +89,17 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                 if (_canSubmit) _submit();
               },
             ),
+
+            const SizedBox(height: 12),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              leading: const Icon(Icons.event),
+              title: const Text('Día'),
+              subtitle: Text(_day.label),
+              onTap: _pickDay,
+            ),
+
             const SizedBox(height: 20),
             Text('Dificultad', style: textTheme.labelLarge),
             const SizedBox(height: 8),
