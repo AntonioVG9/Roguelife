@@ -10,6 +10,7 @@ class Tasks extends Table {
   TextColumn get difficulty => text().withDefault(const Constant('medium'))();
   TextColumn get category => text().withDefault(const Constant('willpower'))();
   DateTimeColumn get completedAt => dateTime().nullable()();
+  TextColumn get scheduledFor => text().withDefault(const Constant(''))();
 
   @override
   Set<Column> get primaryKey => {id};

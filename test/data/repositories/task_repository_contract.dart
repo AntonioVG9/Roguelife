@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelife/domain/entities/calendar_day.dart';
 import 'package:roguelife/domain/entities/task.dart';
 import 'package:roguelife/domain/entities/task_category.dart';
 import 'package:roguelife/domain/entities/task_difficulty.dart';
@@ -10,6 +11,7 @@ Task buildTask({String id = '1', String title = 'Estudiar Flutter'}) {
     title: title,
     description: 'Descripción de prueba',
     createdAt: DateTime(2026, 1, 1),
+    scheduledFor: CalendarDay.fromDate(DateTime(2026, 1, 1)),
     difficulty: TaskDifficulty.medium,
     category: TaskCategory.intellect,
   );
@@ -52,6 +54,7 @@ void runTaskRepositoryContractTests({
         description: '5 km por el parque',
         isCompleted: true,
         createdAt: DateTime(2026, 3, 15, 10, 30),
+        scheduledFor: CalendarDay.fromDate(DateTime(2026, 3, 17)),
         difficulty: TaskDifficulty.hard,
         category: TaskCategory.physical,
         completedAt: DateTime(2026, 3, 16, 8, 0),
@@ -65,6 +68,7 @@ void runTaskRepositoryContractTests({
       expect(saved.description, '5 km por el parque');
       expect(saved.isCompleted, true);
       expect(saved.createdAt, DateTime(2026, 3, 15, 10, 30));
+      expect(saved.scheduledFor, CalendarDay.fromDate(DateTime(2026, 3, 17)));
       expect(saved.difficulty, TaskDifficulty.hard);
       expect(saved.category, TaskCategory.physical);
       expect(saved.completedAt, DateTime(2026, 3, 16, 8, 0));
@@ -81,6 +85,7 @@ void runTaskRepositoryContractTests({
               title: 'Tarea $id',
               description: '',
               createdAt: DateTime(2026, 1, 1),
+              scheduledFor: CalendarDay.fromDate(DateTime(2026, 1, 1)),
               difficulty: difficulty,
               category: category,
             ),
@@ -119,6 +124,17 @@ void runTaskRepositoryContractTests({
       expect(tasks, hasLength(1));
       expect(tasks.first.isCompleted, true);
       expect(tasks.first.completedAt, DateTime(2026, 1, 2));
+    });
+
+    test('updateTask guarda el cambio de día previsto', () async {
+      final original = buildTask();
+      await repository.addTask(original);
+      final newDay = CalendarDay.fromDate(DateTime(2026, 1, 9));
+
+      await repository.updateTask(original.copyWith(scheduledFor: newDay));
+
+      final saved = await repository.getTaskById('1');
+      expect(saved!.scheduledFor, newDay);
     });
 
     test('updateTask puede volver a dejar la tarea sin completar', () async {

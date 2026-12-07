@@ -3,6 +3,7 @@ import 'package:roguelife/core/providers.dart';
 import 'package:roguelife/domain/entities/task.dart';
 import 'package:roguelife/domain/entities/task_category.dart';
 import 'package:roguelife/domain/entities/task_difficulty.dart';
+import 'package:roguelife/domain/entities/calendar_day.dart';
 
 class TaskListNotifier extends AsyncNotifier<List<Task>> {
   @override
@@ -12,6 +13,7 @@ class TaskListNotifier extends AsyncNotifier<List<Task>> {
 
   Future<void> addTask({
     required String title,
+    required CalendarDay scheduledFor,
     required TaskDifficulty difficulty,
     required TaskCategory category,
     String description = '',
@@ -22,6 +24,7 @@ class TaskListNotifier extends AsyncNotifier<List<Task>> {
       title: title,
       description: description,
       createdAt: DateTime.now(),
+      scheduledFor: scheduledFor,
       difficulty: difficulty,
       category: category,
     );

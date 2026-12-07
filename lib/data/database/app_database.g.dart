@@ -99,6 +99,18 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _scheduledForMeta = const VerificationMeta(
+    'scheduledFor',
+  );
+  @override
+  late final GeneratedColumn<String> scheduledFor = GeneratedColumn<String>(
+    'scheduled_for',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -109,6 +121,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     difficulty,
     category,
     completedAt,
+    scheduledFor,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -182,6 +195,15 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         ),
       );
     }
+    if (data.containsKey('scheduled_for')) {
+      context.handle(
+        _scheduledForMeta,
+        scheduledFor.isAcceptableOrUnknown(
+          data['scheduled_for']!,
+          _scheduledForMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -223,6 +245,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}completed_at'],
       ),
+      scheduledFor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scheduled_for'],
+      )!,
     );
   }
 
@@ -241,6 +267,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
   final String difficulty;
   final String category;
   final DateTime? completedAt;
+  final String scheduledFor;
   const TaskRow({
     required this.id,
     required this.title,
@@ -250,6 +277,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     required this.difficulty,
     required this.category,
     this.completedAt,
+    required this.scheduledFor,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -264,6 +292,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     if (!nullToAbsent || completedAt != null) {
       map['completed_at'] = Variable<DateTime>(completedAt);
     }
+    map['scheduled_for'] = Variable<String>(scheduledFor);
     return map;
   }
 
@@ -279,6 +308,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(completedAt),
+      scheduledFor: Value(scheduledFor),
     );
   }
 
@@ -296,6 +326,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       difficulty: serializer.fromJson<String>(json['difficulty']),
       category: serializer.fromJson<String>(json['category']),
       completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+      scheduledFor: serializer.fromJson<String>(json['scheduledFor']),
     );
   }
   @override
@@ -310,6 +341,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       'difficulty': serializer.toJson<String>(difficulty),
       'category': serializer.toJson<String>(category),
       'completedAt': serializer.toJson<DateTime?>(completedAt),
+      'scheduledFor': serializer.toJson<String>(scheduledFor),
     };
   }
 
@@ -322,6 +354,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     String? difficulty,
     String? category,
     Value<DateTime?> completedAt = const Value.absent(),
+    String? scheduledFor,
   }) => TaskRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -331,6 +364,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     difficulty: difficulty ?? this.difficulty,
     category: category ?? this.category,
     completedAt: completedAt.present ? completedAt.value : this.completedAt,
+    scheduledFor: scheduledFor ?? this.scheduledFor,
   );
   TaskRow copyWithCompanion(TasksCompanion data) {
     return TaskRow(
@@ -350,6 +384,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       completedAt: data.completedAt.present
           ? data.completedAt.value
           : this.completedAt,
+      scheduledFor: data.scheduledFor.present
+          ? data.scheduledFor.value
+          : this.scheduledFor,
     );
   }
 
@@ -363,7 +400,8 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ..write('createdAt: $createdAt, ')
           ..write('difficulty: $difficulty, ')
           ..write('category: $category, ')
-          ..write('completedAt: $completedAt')
+          ..write('completedAt: $completedAt, ')
+          ..write('scheduledFor: $scheduledFor')
           ..write(')'))
         .toString();
   }
@@ -378,6 +416,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     difficulty,
     category,
     completedAt,
+    scheduledFor,
   );
   @override
   bool operator ==(Object other) =>
@@ -390,7 +429,8 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           other.createdAt == this.createdAt &&
           other.difficulty == this.difficulty &&
           other.category == this.category &&
-          other.completedAt == this.completedAt);
+          other.completedAt == this.completedAt &&
+          other.scheduledFor == this.scheduledFor);
 }
 
 class TasksCompanion extends UpdateCompanion<TaskRow> {
@@ -402,6 +442,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
   final Value<String> difficulty;
   final Value<String> category;
   final Value<DateTime?> completedAt;
+  final Value<String> scheduledFor;
   final Value<int> rowid;
   const TasksCompanion({
     this.id = const Value.absent(),
@@ -412,6 +453,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.difficulty = const Value.absent(),
     this.category = const Value.absent(),
     this.completedAt = const Value.absent(),
+    this.scheduledFor = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TasksCompanion.insert({
@@ -423,6 +465,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.difficulty = const Value.absent(),
     this.category = const Value.absent(),
     this.completedAt = const Value.absent(),
+    this.scheduledFor = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -436,6 +479,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Expression<String>? difficulty,
     Expression<String>? category,
     Expression<DateTime>? completedAt,
+    Expression<String>? scheduledFor,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -447,6 +491,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       if (difficulty != null) 'difficulty': difficulty,
       if (category != null) 'category': category,
       if (completedAt != null) 'completed_at': completedAt,
+      if (scheduledFor != null) 'scheduled_for': scheduledFor,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -460,6 +505,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Value<String>? difficulty,
     Value<String>? category,
     Value<DateTime?>? completedAt,
+    Value<String>? scheduledFor,
     Value<int>? rowid,
   }) {
     return TasksCompanion(
@@ -471,6 +517,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       difficulty: difficulty ?? this.difficulty,
       category: category ?? this.category,
       completedAt: completedAt ?? this.completedAt,
+      scheduledFor: scheduledFor ?? this.scheduledFor,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -502,6 +549,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     if (completedAt.present) {
       map['completed_at'] = Variable<DateTime>(completedAt.value);
     }
+    if (scheduledFor.present) {
+      map['scheduled_for'] = Variable<String>(scheduledFor.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -519,6 +569,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
           ..write('difficulty: $difficulty, ')
           ..write('category: $category, ')
           ..write('completedAt: $completedAt, ')
+          ..write('scheduledFor: $scheduledFor, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -545,6 +596,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<String> difficulty,
   Value<String> category,
   Value<DateTime?> completedAt,
+  Value<String> scheduledFor,
   Value<int> rowid,
 });
 typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
@@ -556,6 +608,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<String> difficulty,
   Value<String> category,
   Value<DateTime?> completedAt,
+  Value<String> scheduledFor,
   Value<int> rowid,
 });
 
@@ -604,6 +657,11 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<DateTime> get completedAt => $composableBuilder(
     column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scheduledFor => $composableBuilder(
+    column: $table.scheduledFor,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -656,6 +714,11 @@ class $$TasksTableOrderingComposer
     column: $table.completedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get scheduledFor => $composableBuilder(
+    column: $table.scheduledFor,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TasksTableAnnotationComposer
@@ -698,6 +761,11 @@ class $$TasksTableAnnotationComposer
     column: $table.completedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get scheduledFor => $composableBuilder(
+    column: $table.scheduledFor,
+    builder: (column) => column,
+  );
 }
 
 class $$TasksTableTableManager
@@ -736,6 +804,7 @@ class $$TasksTableTableManager
                 Value<String> difficulty = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
+                Value<String> scheduledFor = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion(
                 id: id,
@@ -746,6 +815,7 @@ class $$TasksTableTableManager
                 difficulty: difficulty,
                 category: category,
                 completedAt: completedAt,
+                scheduledFor: scheduledFor,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -758,6 +828,7 @@ class $$TasksTableTableManager
                 Value<String> difficulty = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
+                Value<String> scheduledFor = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion.insert(
                 id: id,
@@ -768,6 +839,7 @@ class $$TasksTableTableManager
                 difficulty: difficulty,
                 category: category,
                 completedAt: completedAt,
+                scheduledFor: scheduledFor,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

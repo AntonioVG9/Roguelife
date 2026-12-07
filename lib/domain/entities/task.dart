@@ -1,3 +1,4 @@
+import 'package:roguelife/domain/entities/calendar_day.dart';
 import 'package:roguelife/domain/entities/task_category.dart';
 import 'package:roguelife/domain/entities/task_difficulty.dart';
 
@@ -7,6 +8,7 @@ class Task {
   final String description;
   final bool isCompleted;
   final DateTime createdAt;
+  final CalendarDay scheduledFor;
   final TaskDifficulty difficulty;
   final TaskCategory category;
   final DateTime? completedAt;
@@ -17,6 +19,7 @@ class Task {
     required this.description,
     this.isCompleted = false,
     required this.createdAt,
+    required this.scheduledFor,
     required this.difficulty,
     required this.category,
     this.completedAt,
@@ -25,6 +28,7 @@ class Task {
   Task copyWith({
     String? title,
     String? description,
+    CalendarDay? scheduledFor,
     TaskDifficulty? difficulty,
     TaskCategory? category,
   }) {
@@ -34,6 +38,7 @@ class Task {
       description: description ?? this.description,
       isCompleted: isCompleted,
       createdAt: createdAt,
+      scheduledFor: scheduledFor ?? this.scheduledFor,
       difficulty: difficulty ?? this.difficulty,
       category: category ?? this.category,
       completedAt: completedAt,
@@ -48,6 +53,7 @@ class Task {
       description: description,
       isCompleted: true,
       createdAt: createdAt,
+      scheduledFor: scheduledFor,
       difficulty: difficulty,
       category: category,
       completedAt: at,
@@ -61,6 +67,7 @@ class Task {
       description: description,
       isCompleted: false,
       createdAt: createdAt,
+      scheduledFor: scheduledFor,
       difficulty: difficulty,
       category: category,
       completedAt: null,

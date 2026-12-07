@@ -51,4 +51,42 @@ void main() {
     expect(row.category, 'willpower');
     expect(row.completedAt, isNull);
   });
+
+  test('al migrar de la v2, las tareas antiguas se planifican para el día '
+      'en que se crearon', () async {
+    final createdAt = DateTime(2026, 11, 20, 18, 30);
+    final createdSeconds = createdAt.millisecondsSinceEpoch ~/ 1000;
+
+    // Una base tal y como era en la versión 2, con una tarea ya guardada.
+    final legacy = AppDatabase(
+      NativeDatabase.memory(
+        setup: (rawDb) {
+          rawDb.execute('''
+            CREATE TABLE tasks (
+              id TEXT NOT NULL,
+              title TEXT NOT NULL,
+              description TEXT NOT NULL DEFAULT '',
+              is_completed INTEGER NOT NULL DEFAULT 0 CHECK (is_completed IN (0, 1)),
+              created_at INTEGER NOT NULL,
+              difficulty TEXT NOT NULL DEFAULT 'medium',
+              category TEXT NOT NULL DEFAULT 'willpower',
+              completed_at INTEGER NULL,
+              PRIMARY KEY (id)
+            )
+          ''');
+          rawDb.execute(
+            'INSERT INTO tasks (id, title, created_at) VALUES (?, ?, ?)',
+            ['1', 'Tarea antigua', createdSeconds],
+          );
+          rawDb.execute('PRAGMA user_version = 2');
+        },
+      ),
+    );
+    addTearDown(legacy.close);
+
+    final row = await legacy.select(legacy.tasks).getSingle();
+
+    expect(row.title, 'Tarea antigua');
+    expect(row.scheduledFor, '2026-11-20');
+  });
 }

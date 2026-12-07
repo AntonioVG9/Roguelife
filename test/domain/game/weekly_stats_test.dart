@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelife/domain/entities/calendar_day.dart';
 import 'package:roguelife/domain/entities/task.dart';
 import 'package:roguelife/domain/entities/task_category.dart';
 import 'package:roguelife/domain/entities/task_difficulty.dart';
@@ -10,6 +11,7 @@ Task completedTask({
   required TaskDifficulty difficulty,
   required DateTime completedAt,
   DateTime? createdAt,
+  CalendarDay? scheduledFor,
 }) {
   return Task(
     id: 'task',
@@ -17,6 +19,7 @@ Task completedTask({
     description: '',
     isCompleted: true,
     createdAt: createdAt ?? DateTime(2026, 1, 1),
+    scheduledFor: scheduledFor ?? CalendarDay.fromDate(DateTime(2026, 1, 1)),
     difficulty: difficulty,
     category: category,
     completedAt: completedAt,
@@ -99,6 +102,7 @@ void main() {
         title: 'Pendiente',
         description: '',
         createdAt: DateTime(2026, 12, 1),
+        scheduledFor: CalendarDay.fromDate(DateTime(2026, 12, 2)),
         difficulty: TaskDifficulty.hard,
         category: TaskCategory.spirit,
       );
@@ -116,6 +120,7 @@ void main() {
             description: '',
             isCompleted: true,
             createdAt: DateTime(2026, 11, 1),
+            scheduledFor: CalendarDay.fromDate(DateTime(2026, 11, 1)),
             difficulty: TaskDifficulty.medium,
             category: TaskCategory.willpower,
           );
@@ -136,6 +141,29 @@ void main() {
       ], week);
 
       expect(stats.xpOf(TaskCategory.intellect), TaskDifficulty.hard.xp);
+    });
+
+    test('cuenta por fecha de completado, no por el día previsto', () {
+      final plannedElsewhere = completedTask(
+        category: TaskCategory.intellect,
+        difficulty: TaskDifficulty.hard,
+        scheduledFor: CalendarDay.fromDate(DateTime(2027, 1, 15)),
+        completedAt: inside,
+      );
+      final plannedInsideButDoneOutside = completedTask(
+        category: TaskCategory.spirit,
+        difficulty: TaskDifficulty.hard,
+        scheduledFor: CalendarDay.fromDate(DateTime(2026, 12, 2)),
+        completedAt: week.end,
+      );
+
+      final stats = WeeklyStats.fromTasks(
+        [plannedElsewhere, plannedInsideButDoneOutside],
+        week,
+      );
+
+      expect(stats.xpOf(TaskCategory.intellect), TaskDifficulty.hard.xp);
+      expect(stats.xpOf(TaskCategory.spirit), 0);
     });
   });
 }

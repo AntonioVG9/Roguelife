@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:roguelife/presentation/labels/task_labels.dart';
 import 'package:roguelife/presentation/providers/task_list_notifier.dart';
 import 'package:roguelife/presentation/widgets/add_task_dialog.dart';
+import 'package:roguelife/domain/entities/calendar_day.dart';
 
 class TaskListScreen extends ConsumerWidget {
   const TaskListScreen({super.key});
@@ -58,6 +59,8 @@ class TaskListScreen extends ConsumerWidget {
           if (data != null) {
             notifier.addTask(
               title: data.title,
+              // Provisional: hoy. El selector de fecha llega en el siguiente paso.
+              scheduledFor: CalendarDay.fromDate(DateTime.now()),
               difficulty: data.difficulty,
               category: data.category,
             );

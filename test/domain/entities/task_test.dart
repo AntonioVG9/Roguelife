@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelife/domain/entities/calendar_day.dart';
 import 'package:roguelife/domain/entities/task.dart';
 import 'package:roguelife/domain/entities/task_category.dart';
 import 'package:roguelife/domain/entities/task_difficulty.dart';
@@ -9,6 +10,7 @@ Task buildTask() {
     title: 'Estudiar Flutter',
     description: 'Repasar widgets básicos',
     createdAt: DateTime(2026, 1, 1),
+    scheduledFor: CalendarDay.fromDate(DateTime(2026, 1, 1)),
     difficulty: TaskDifficulty.medium,
     category: TaskCategory.intellect,
   );
@@ -21,6 +23,7 @@ void main() {
 
       expect(task.title, 'Estudiar Flutter');
       expect(task.description, 'Repasar widgets básicos');
+      expect(task.scheduledFor, CalendarDay.fromDate(DateTime(2026, 1, 1)));
       expect(task.difficulty, TaskDifficulty.medium);
       expect(task.category, TaskCategory.intellect);
       expect(task.isCompleted, false);
@@ -35,7 +38,19 @@ void main() {
       expect(changed.difficulty, TaskDifficulty.hard);
       expect(changed.title, original.title);
       expect(changed.category, original.category);
+      expect(changed.scheduledFor, original.scheduledFor);
       expect(changed.id, original.id);
+    });
+
+    test('copyWith permite reprogramar la tarea a otro día', () {
+      final original = buildTask();
+      final newDay = CalendarDay.fromDate(DateTime(2026, 1, 9));
+
+      final moved = original.copyWith(scheduledFor: newDay);
+
+      expect(moved.scheduledFor, newDay);
+      expect(moved.title, original.title);
+      expect(original.scheduledFor, CalendarDay.fromDate(DateTime(2026, 1, 1)));
     });
 
     test('complete marca la tarea como completada y guarda cuándo', () {
@@ -58,6 +73,16 @@ void main() {
       expect(again.completedAt, first);
     });
 
+    test('completar o reabrir no mueve la tarea de su día previsto', () {
+      final original = buildTask();
+
+      final completed = original.complete(DateTime(2026, 1, 3, 10, 0));
+      final reopened = completed.reopen();
+
+      expect(completed.scheduledFor, original.scheduledFor);
+      expect(reopened.scheduledFor, original.scheduledFor);
+    });
+
     test('reopen quita el estado de completada y la fecha', () {
       final completed = buildTask().complete(DateTime(2026, 1, 2, 10, 0));
 
@@ -74,6 +99,7 @@ void main() {
           title: 'Imposible',
           description: '',
           createdAt: DateTime(2026, 1, 1),
+          scheduledFor: CalendarDay.fromDate(DateTime(2026, 1, 1)),
           difficulty: TaskDifficulty.easy,
           category: TaskCategory.spirit,
           completedAt: DateTime(2026, 1, 2),

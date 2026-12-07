@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelife/core/providers.dart';
 import 'package:roguelife/data/repositories/in_memory_task_repository.dart';
+import 'package:roguelife/domain/entities/calendar_day.dart';
 import 'package:roguelife/domain/entities/task_category.dart';
 import 'package:roguelife/domain/entities/task_difficulty.dart';
 import 'package:roguelife/presentation/providers/task_list_notifier.dart';
@@ -24,6 +25,7 @@ void main() {
   Future<void> addSampleTask(TaskListNotifier notifier) {
     return notifier.addTask(
       title: 'Correr',
+      scheduledFor: CalendarDay.fromDate(DateTime(2026, 12, 7)),
       difficulty: TaskDifficulty.easy,
       category: TaskCategory.physical,
     );
@@ -51,6 +53,7 @@ void main() {
 
       await container.read(taskListProvider.notifier).addTask(
         title: 'Estudiar',
+        scheduledFor: CalendarDay.fromDate(DateTime(2026, 12, 7)),
         difficulty: TaskDifficulty.hard,
         category: TaskCategory.intellect,
       );
@@ -58,6 +61,21 @@ void main() {
       final task = container.read(taskListProvider).requireValue.single;
       expect(task.difficulty, TaskDifficulty.hard);
       expect(task.category, TaskCategory.intellect);
+    });
+
+    test('addTask guarda el día previsto que se le indica', () async {
+      await container.read(taskListProvider.future);
+      final day = CalendarDay.fromDate(DateTime(2026, 12, 20));
+
+      await container.read(taskListProvider.notifier).addTask(
+        title: 'Cita médica',
+        scheduledFor: day,
+        difficulty: TaskDifficulty.medium,
+        category: TaskCategory.willpower,
+      );
+
+      final task = container.read(taskListProvider).requireValue.single;
+      expect(task.scheduledFor, day);
     });
 
     test('toggleTask guarda cuándo se completó y lo borra al desmarcar',
