@@ -112,7 +112,7 @@ void main() {
           (tester) async {
         await pumpDay(tester, []);
 
-        await tester.tap(find.byType(FloatingActionButton));
+        await tester.tap(find.byTooltip('Añadir tarea'));
         await tester.pumpAndSettle();
 
         expect(find.text('Nueva tarea'), findsOneWidget);

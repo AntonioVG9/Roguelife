@@ -22,7 +22,7 @@ class WeekView extends ConsumerWidget {
 
     return Padding(
       // El espacio de abajo evita que el botón "+" tape la última fila.
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      padding: const EdgeInsets.all(16),
       child: tasksAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(child: Text('Error: $error')),

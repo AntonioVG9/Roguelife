@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:roguelife/domain/entities/calendar_day.dart';
+import 'package:roguelife/presentation/flows/coming_soon.dart';
 import 'package:roguelife/presentation/flows/task_form_flows.dart';
 import 'package:roguelife/presentation/labels/calendar_day_labels.dart';
 import 'package:roguelife/presentation/providers/day_tasks_provider.dart';
 import 'package:roguelife/presentation/providers/task_list_notifier.dart';
 import 'package:roguelife/presentation/theme/app_colors.dart';
+import 'package:roguelife/presentation/widgets/app_nav_bar.dart';
 import 'package:roguelife/presentation/widgets/task_card.dart';
 
 /// Las tareas de un día. Pulsar una tarea la edita; el rombo la completa.
@@ -53,8 +55,7 @@ class DayScreen extends ConsumerWidget {
                       );
                     }
                     return ListView.separated(
-                      // El espacio de abajo evita que el "+" tape la última.
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 96),
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                       itemCount: tasks.length,
                       separatorBuilder: (context, index) =>
                       const SizedBox(height: 12),
@@ -74,9 +75,10 @@ class DayScreen extends ConsumerWidget {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => openNewTaskForm(context, ref, initialDay: day),
-        child: const Icon(Icons.add),
+      bottomNavigationBar: AppNavBar(
+        onProfile: () => showComingSoon(context),
+        onAdd: () => openNewTaskForm(context, ref, initialDay: day),
+        onCalendar: () => showComingSoon(context),
       ),
     );
   }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:roguelife/presentation/flows/coming_soon.dart';
 import 'package:roguelife/presentation/flows/task_form_flows.dart';
 import 'package:roguelife/presentation/screens/day_screen.dart';
+import 'package:roguelife/presentation/widgets/app_nav_bar.dart';
 import 'package:roguelife/presentation/widgets/week_view.dart';
 import 'package:roguelife/presentation/widgets/weekly_stats_header.dart';
 
@@ -13,6 +15,7 @@ class WeekScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           child: Column(
             children: [
@@ -30,9 +33,10 @@ class WeekScreen extends ConsumerWidget {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => openNewTaskForm(context, ref),
-        child: const Icon(Icons.add),
+      bottomNavigationBar: AppNavBar(
+        onProfile: () => showComingSoon(context),
+        onAdd: () => openNewTaskForm(context, ref),
+        onCalendar: () => showComingSoon(context),
       ),
     );
   }

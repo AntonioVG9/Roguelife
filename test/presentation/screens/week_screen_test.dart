@@ -28,7 +28,7 @@ void main() {
     await pumpWeekScreen(tester);
     expect(find.text('0/1'), findsNothing);
 
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.byTooltip('Añadir tarea'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('task-title')), 'Correr');
     await tester.tap(find.text('Fortaleza'));
@@ -48,4 +48,17 @@ void main() {
 
     expect(find.byType(DayScreen), findsOneWidget);
   });
+
+  testWidgets('perfil y calendario avisan de que llegarán más adelante',
+          (tester) async {
+        await pumpWeekScreen(tester);
+
+        await tester.tap(find.byTooltip('Perfil'));
+        await tester.pump();
+        expect(find.text('Próximamente'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Calendario'));
+        await tester.pump();
+        expect(find.text('Próximamente'), findsOneWidget);
+      });
 }
