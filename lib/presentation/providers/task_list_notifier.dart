@@ -32,6 +32,15 @@ class TaskListNotifier extends AsyncNotifier<List<Task>> {
     state = AsyncData(await repository.getTasks());
   }
 
+  Future<void> updateTask(Task task) async {
+    final repository = ref.read(taskRepositoryProvider);
+    await repository.updateTask(task);
+    state = AsyncData(await repository.getTasks());
+  }
+
+
+
+
   Future<void> toggleTask(Task task) async {
     final repository = ref.read(taskRepositoryProvider);
     final updated =

@@ -107,5 +107,54 @@ void main() {
         throwsA(isA<AssertionError>()),
       );
     });
+
+    test('una tarea completada admite cambiar título, descripción y día', () {
+      final completed = buildTask().complete(DateTime(2026, 1, 2, 10, 0));
+      final newDay = CalendarDay.fromDate(DateTime(2026, 1, 9));
+
+      final edited = completed.copyWith(
+        title: 'Otro título',
+        description: 'Otra descripción',
+        scheduledFor: newDay,
+      );
+
+      expect(edited.title, 'Otro título');
+      expect(edited.description, 'Otra descripción');
+      expect(edited.scheduledFor, newDay);
+      expect(edited.isCompleted, true);
+      expect(edited.completedAt, completed.completedAt);
+    });
+
+    test('una tarea completada no puede cambiar de dificultad ni de categoría',
+            () {
+          final completed = buildTask().complete(DateTime(2026, 1, 2, 10, 0));
+
+          expect(
+                () => completed.copyWith(difficulty: TaskDifficulty.hard),
+            throwsStateError,
+          );
+          expect(
+                () => completed.copyWith(category: TaskCategory.physical),
+            throwsStateError,
+          );
+        });
+
+    test('una tarea completada acepta repetir la misma dificultad y categoría',
+            () {
+          final completed = buildTask().complete(DateTime(2026, 1, 2, 10, 0));
+
+          final same = completed.copyWith(
+            difficulty: completed.difficulty,
+            category: completed.category,
+          );
+
+          expect(same.difficulty, completed.difficulty);
+          expect(same.category, completed.category);
+        });
+
+
+
+
+
   });
 }

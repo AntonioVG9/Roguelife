@@ -108,5 +108,27 @@ void main() {
 
       expect(container.read(taskListProvider).requireValue, isEmpty);
     });
+
+    test('updateTask guarda los cambios de una tarea', () async {
+      await container.read(taskListProvider.future);
+      final notifier = container.read(taskListProvider.notifier);
+      await addSampleTask(notifier);
+      final original = container.read(taskListProvider).requireValue.single;
+      final newDay = CalendarDay.fromDate(DateTime(2026, 12, 21));
+
+      await notifier.updateTask(
+        original.copyWith(
+          title: 'Correr más',
+          description: 'Con cuestas',
+          scheduledFor: newDay,
+        ),
+      );
+
+      final saved = container.read(taskListProvider).requireValue.single;
+      expect(saved.title, 'Correr más');
+      expect(saved.description, 'Con cuestas');
+      expect(saved.scheduledFor, newDay);
+      expect(saved.id, original.id);
+    });
   });
 }

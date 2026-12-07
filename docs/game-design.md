@@ -54,6 +54,19 @@ El nombre que ve el jugador es solo texto de la interfaz, independiente del cód
 - **Categorías creadas por el usuario:** el combate necesita saber qué significa cada estadística.
 - **Fuerza, Destreza, Voluntad, Inteligencia:** se solapan en la vida real y dejan sin cubrir descanso, relaciones o creatividad.
 
+
+### Edición de tareas
+
+- El título, la descripción y el día previsto se pueden cambiar siempre.
+- La dificultad y la categoría determinan el XP, así que **solo se pueden
+  cambiar mientras la tarea está pendiente**. Si no, se podría completar una
+  tarea fácil y subirla de dificultad después para ganar XP sin esfuerzo.
+- Para cambiarlas en una tarea completada hay que desmarcarla antes.
+- Pendiente: las tareas completadas en una semana ya cerrada quedarán
+  bloqueadas por completo.
+
+
+
 ### Estado
 
 Implementado: `Task` guarda dificultad, categoría y fecha de completado (migración de la base de datos a la versión 2).

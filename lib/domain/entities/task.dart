@@ -32,6 +32,16 @@ class Task {
     TaskDifficulty? difficulty,
     TaskCategory? category,
   }) {
+    final changesXp =
+        (difficulty != null && difficulty != this.difficulty) ||
+            (category != null && category != this.category);
+    if (isCompleted && changesXp) {
+      throw StateError(
+        'Una tarea completada no puede cambiar de dificultad ni de '
+            'categoría: hay que reabrirla antes.',
+      );
+    }
+
     return Task(
       id: id,
       title: title ?? this.title,
