@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelife/domain/entities/calendar_day.dart';
 import 'package:roguelife/domain/game/game_week.dart';
 
 void main() {
@@ -55,6 +56,36 @@ void main() {
       final sunday = GameWeek.containing(DateTime(2026, 12, 13, 22));
 
       expect(monday, sunday);
+    });
+
+    test('days devuelve los siete días, de lunes a domingo', () {
+      final week = GameWeek.containing(DateTime(2026, 12, 2));
+
+      expect(week.days, hasLength(7));
+      expect(week.days.first, CalendarDay.fromDate(DateTime(2026, 11, 30)));
+      expect(week.days.last, CalendarDay.fromDate(DateTime(2026, 12, 6)));
+    });
+
+    test('days sigue siendo correcto al cruzar el cambio de año', () {
+      final week = GameWeek.containing(DateTime(2027, 1, 1));
+
+      expect(week.days[3], CalendarDay.fromDate(DateTime(2026, 12, 31)));
+      expect(week.days[4], CalendarDay.fromDate(DateTime(2027, 1, 1)));
+    });
+
+    test('daysLeftFrom cuenta desde 7 el lunes hasta 1 el domingo', () {
+      final week = GameWeek.containing(DateTime(2026, 12, 2));
+
+      expect(week.daysLeftFrom(week.days[0]), 7);
+      expect(week.daysLeftFrom(week.days[2]), 5);
+      expect(week.daysLeftFrom(week.days[6]), 1);
+    });
+
+    test('daysLeftFrom falla con un día que no es de la semana', () {
+      final week = GameWeek.containing(DateTime(2026, 12, 2));
+      final nextMonday = CalendarDay.fromDate(DateTime(2026, 12, 7));
+
+      expect(() => week.daysLeftFrom(nextMonday), throwsArgumentError);
     });
   });
 }

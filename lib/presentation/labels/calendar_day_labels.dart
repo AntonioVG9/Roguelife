@@ -11,9 +11,9 @@ const _weekdayNames = [
 ];
 
 extension CalendarDayLabel on CalendarDay {
+  /// Por ejemplo: "Lunes".
+  String get weekdayName => _weekdayNames[toDateTime().weekday - 1];
+
   /// Por ejemplo: "Lunes 7/12/2026".
-  String get label {
-    final weekday = _weekdayNames[toDateTime().weekday - 1];
-    return '$weekday $day/$month/$year';
-  }
+  String get label => '$weekdayName $day/$month/$year';
 }
