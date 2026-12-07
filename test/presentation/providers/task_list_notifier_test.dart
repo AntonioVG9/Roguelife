@@ -130,5 +130,29 @@ void main() {
       expect(saved.scheduledFor, newDay);
       expect(saved.id, original.id);
     });
+
+
+
+    test('usa el reloj de la aplicación para crear y completar', () async {
+      final fixed = DateTime(2026, 12, 2, 12);
+      final clockContainer = ProviderContainer(
+        overrides: [
+          taskRepositoryProvider.overrideWithValue(InMemoryTaskRepository()),
+          clockProvider.overrideWithValue(() => fixed),
+        ],
+      );
+      addTearDown(clockContainer.dispose);
+      await clockContainer.read(taskListProvider.future);
+      final notifier = clockContainer.read(taskListProvider.notifier);
+
+      await addSampleTask(notifier);
+      final added = clockContainer.read(taskListProvider).requireValue.single;
+      expect(added.createdAt, fixed);
+
+      await notifier.toggleTask(added);
+      final completed =
+          clockContainer.read(taskListProvider).requireValue.single;
+      expect(completed.completedAt, fixed);
+    });
   });
 }

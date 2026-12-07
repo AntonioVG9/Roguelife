@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:roguelife/core/providers.dart';
+import 'package:roguelife/domain/entities/calendar_day.dart';
 import 'package:roguelife/domain/entities/task.dart';
 import 'package:roguelife/domain/entities/task_category.dart';
 import 'package:roguelife/domain/entities/task_difficulty.dart';
-import 'package:roguelife/domain/entities/calendar_day.dart';
 
 class TaskListNotifier extends AsyncNotifier<List<Task>> {
   @override
@@ -23,7 +23,7 @@ class TaskListNotifier extends AsyncNotifier<List<Task>> {
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       title: title,
       description: description,
-      createdAt: DateTime.now(),
+      createdAt: ref.read(clockProvider)(),
       scheduledFor: scheduledFor,
       difficulty: difficulty,
       category: category,
@@ -38,13 +38,11 @@ class TaskListNotifier extends AsyncNotifier<List<Task>> {
     state = AsyncData(await repository.getTasks());
   }
 
-
-
-
   Future<void> toggleTask(Task task) async {
     final repository = ref.read(taskRepositoryProvider);
-    final updated =
-    task.isCompleted ? task.reopen() : task.complete(DateTime.now());
+    final updated = task.isCompleted
+        ? task.reopen()
+        : task.complete(ref.read(clockProvider)());
     await repository.updateTask(updated);
     state = AsyncData(await repository.getTasks());
   }
