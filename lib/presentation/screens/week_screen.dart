@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:roguelife/presentation/providers/task_list_notifier.dart';
+import 'package:roguelife/presentation/flows/task_form_flows.dart';
 import 'package:roguelife/presentation/screens/task_list_screen.dart';
-import 'package:roguelife/presentation/widgets/add_task_dialog.dart';
 import 'package:roguelife/presentation/widgets/week_view.dart';
 import 'package:roguelife/presentation/widgets/weekly_stats_header.dart';
 
@@ -12,8 +11,6 @@ class WeekScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(taskListProvider.notifier);
-
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -36,20 +33,7 @@ class WeekScreen extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          final data = await showDialog<NewTaskData>(
-            context: context,
-            builder: (_) => const AddTaskDialog(),
-          );
-          if (data != null) {
-            notifier.addTask(
-              title: data.title,
-              scheduledFor: data.scheduledFor,
-              difficulty: data.difficulty,
-              category: data.category,
-            );
-          }
-        },
+        onPressed: () => openNewTaskForm(context, ref),
         child: const Icon(Icons.add),
       ),
     );
