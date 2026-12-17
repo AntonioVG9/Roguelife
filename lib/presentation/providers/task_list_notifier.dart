@@ -4,6 +4,7 @@ import 'package:roguelife/domain/entities/calendar_day.dart';
 import 'package:roguelife/domain/entities/task.dart';
 import 'package:roguelife/domain/entities/task_category.dart';
 import 'package:roguelife/domain/entities/task_difficulty.dart';
+import 'package:roguelife/domain/repositories/task_repository.dart';
 
 class TaskListNotifier extends AsyncNotifier<List<Task>> {
   @override
@@ -17,8 +18,7 @@ class TaskListNotifier extends AsyncNotifier<List<Task>> {
     required TaskDifficulty difficulty,
     required TaskCategory category,
     String description = '',
-  }) async {
-    final repository = ref.read(taskRepositoryProvider);
+  }) {
     final task = Task(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       title: title,
@@ -28,28 +28,33 @@ class TaskListNotifier extends AsyncNotifier<List<Task>> {
       difficulty: difficulty,
       category: category,
     );
-    await repository.addTask(task);
-    state = AsyncData(await repository.getTasks());
+    return _change((repository) => repository.addTask(task));
   }
 
-  Future<void> updateTask(Task task) async {
-    final repository = ref.read(taskRepositoryProvider);
-    await repository.updateTask(task);
-    state = AsyncData(await repository.getTasks());
+  Future<void> updateTask(Task task) {
+    return _change((repository) => repository.updateTask(task));
   }
 
-  Future<void> toggleTask(Task task) async {
-    final repository = ref.read(taskRepositoryProvider);
+  Future<void> toggleTask(Task task) {
     final updated = task.isCompleted
         ? task.reopen()
         : task.complete(ref.read(clockProvider)());
-    await repository.updateTask(updated);
-    state = AsyncData(await repository.getTasks());
+    return updateTask(updated);
   }
 
-  Future<void> deleteTask(String id) async {
+  Future<void> deleteTask(String id) {
+    return _change((repository) => repository.deleteTask(id));
+  }
+
+  /// Aplica un cambio al repositorio y recarga la lista desde él.
+  ///
+  /// El repositorio se lee antes de esperar nada: después de un `await`
+  /// el notifier podría haberse descartado.
+  Future<void> _change(
+    Future<void> Function(TaskRepository repository) change,
+  ) async {
     final repository = ref.read(taskRepositoryProvider);
-    await repository.deleteTask(id);
+    await change(repository);
     state = AsyncData(await repository.getTasks());
   }
 }

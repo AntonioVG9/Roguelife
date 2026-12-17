@@ -13,13 +13,8 @@ Future<void> openNewTaskForm(
       CalendarDay? initialDay,
     }) async {
   final notifier = ref.read(taskListProvider.notifier);
-  final today = ref.read(todayProvider);
 
-  final result = await Navigator.of(context).push<TaskFormResult>(
-    MaterialPageRoute(
-      builder: (_) => TaskFormScreen(today: today, initialDay: initialDay),
-    ),
-  );
+  final result = await _showForm(context, ref, initialDay: initialDay);
 
   if (result is TaskFormSaved) {
     final data = result.data;
@@ -40,13 +35,8 @@ Future<void> openEditTaskForm(
     Task task,
     ) async {
   final notifier = ref.read(taskListProvider.notifier);
-  final today = ref.read(todayProvider);
 
-  final result = await Navigator.of(context).push<TaskFormResult>(
-    MaterialPageRoute(
-      builder: (_) => TaskFormScreen(today: today, task: task),
-    ),
-  );
+  final result = await _showForm(context, ref, task: task);
 
   switch (result) {
     case TaskFormSaved(:final data):
@@ -64,4 +54,22 @@ Future<void> openEditTaskForm(
     case null:
       break;
   }
+}
+
+Future<TaskFormResult?> _showForm(
+    BuildContext context,
+    WidgetRef ref, {
+      Task? task,
+      CalendarDay? initialDay,
+    }) {
+  final today = ref.read(todayProvider);
+  return Navigator.of(context).push<TaskFormResult>(
+    MaterialPageRoute(
+      builder: (_) => TaskFormScreen(
+        today: today,
+        task: task,
+        initialDay: initialDay,
+      ),
+    ),
+  );
 }

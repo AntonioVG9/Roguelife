@@ -55,32 +55,22 @@ class Task {
     );
   }
 
-  Task complete(DateTime at) {
-    if (isCompleted) return this;
+  Task complete(DateTime at) => isCompleted ? this : _withCompletion(at);
+
+  Task reopen() => _withCompletion(null);
+
+  /// Copia de la tarea completada en [at], o pendiente si [at] es nulo.
+  Task _withCompletion(DateTime? at) {
     return Task(
       id: id,
       title: title,
       description: description,
-      isCompleted: true,
+      isCompleted: at != null,
       createdAt: createdAt,
       scheduledFor: scheduledFor,
       difficulty: difficulty,
       category: category,
       completedAt: at,
-    );
-  }
-
-  Task reopen() {
-    return Task(
-      id: id,
-      title: title,
-      description: description,
-      isCompleted: false,
-      createdAt: createdAt,
-      scheduledFor: scheduledFor,
-      difficulty: difficulty,
-      category: category,
-      completedAt: null,
     );
   }
 }
